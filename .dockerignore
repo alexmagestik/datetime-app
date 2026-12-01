@@ -4,6 +4,7 @@ __pycache__/
 venv/
 .env
 .git/
+.github/
 .gitignore
 LICENSE
 README.md
