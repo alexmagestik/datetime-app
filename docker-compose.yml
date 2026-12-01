@@ -1,0 +1,11 @@
+services:
+  datetime-app:
+    build: .
+    image: datetime-app:latest
+    container_name: datetime-app
+    ports:
+      - "8000:8000"
+    environment:
+      PORT: 8000
+      TZ: UTC
+    restart: unless-stopped
