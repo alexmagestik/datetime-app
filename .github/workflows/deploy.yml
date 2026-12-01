@@ -15,7 +15,7 @@ concurrency:
 env:
   IMAGE_NAME: ghcr.io/${{ github.repository }}
   CONTAINER_NAME: datetime-app
-  APP_PORT: 8000
+  APP_PORT: 8001
 
 jobs:
   build-and-push:
@@ -102,7 +102,7 @@ jobs:
             docker run -d \
               --name "$CONTAINER_NAME" \
               --restart unless-stopped \
-              -p "$APP_PORT:8000" \
+              -p "$APP_PORT:8001" \
               -e TZ=UTC \
               "$IMAGE"
             docker image prune -f >/dev/null 2>&1 || true

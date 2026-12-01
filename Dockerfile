@@ -2,7 +2,7 @@ FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PORT=8000 \
+    PORT=8001 \
     TZ=UTC
 
 RUN apt-get update \
@@ -19,6 +19,6 @@ COPY app.py .
 RUN useradd --create-home --uid 1000 appuser
 USER appuser
 
-EXPOSE 8000
+EXPOSE 8001
 
 CMD ["sh", "-c", "gunicorn --bind 0.0.0.0:${PORT} --workers 2 app:app"]
