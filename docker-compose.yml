@@ -4,8 +4,8 @@ services:
     image: datetime-app:latest
     container_name: datetime-app
     ports:
-      - "8000:8000"
+      - "8001:8001"
     environment:
-      PORT: 8000
+      PORT: 8001
       TZ: UTC
     restart: unless-stopped

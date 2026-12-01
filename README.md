@@ -7,7 +7,7 @@
 
 ```bash
 docker build -t datetime-app .
-docker run --rm -p 8000:8000 datetime-app
+docker run --rm -p 8001:8001 datetime-app
 ```
 
 Или через docker compose:
@@ -19,7 +19,7 @@ docker compose up --build
 ## Проверка
 
 ```bash
-curl http://localhost:8000/datetime
+curl http://localhost:8001/datetime
 ```
 
 Пример ответа:
@@ -36,7 +36,7 @@ curl http://localhost:8000/datetime
 
 Время отдаётся в часовом поясе контейнера. По умолчанию в `Dockerfile` и
 `docker-compose.yml` задан `TZ=UTC`; его можно переопределить, например
-`docker run -e TZ=Europe/Moscow -p 8000:8000 datetime-app`.
+`docker run -e TZ=Europe/Moscow -p 8001:8001 datetime-app`.
 
 ## Эндпоинт `/convert`
 
@@ -54,13 +54,13 @@ curl http://localhost:8000/datetime
 
 ```bash
 # Текущий момент в Москве
-curl "http://localhost:8000/convert?timezone=Europe/Moscow"
+curl "http://localhost:8001/convert?timezone=Europe/Moscow"
 
 # Конкретный момент (UTC) в Нью-Йорке
-curl "http://localhost:8000/convert?timezone=America/New_York&datetime=2026-12-01T12:00:00Z"
+curl "http://localhost:8001/convert?timezone=America/New_York&datetime=2026-12-01T12:00:00Z"
 
 # Время без смещения трактуется как московское
-curl "http://localhost:8000/convert?timezone=Europe/Berlin&datetime=2026-12-01T12:00:00&from=Europe/Moscow"
+curl "http://localhost:8001/convert?timezone=Europe/Berlin&datetime=2026-12-01T12:00:00&from=Europe/Moscow"
 ```
 
 Пример ответа:
@@ -130,7 +130,7 @@ Workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) запу
    `ghcr.io/<owner>/<repo>`).
 2. **Deploy to server over SSH** — заходит на сервер по SSH (`appleboy/ssh-action`),
    логинится в GHCR, делает `docker pull` образа с тегом коммита, перезапускает
-   контейнер `datetime-app` на порту `8000` и проверяет health-check через
+   контейнер `datetime-app` на порту `8001` и проверяет health-check через
    `GET /datetime`.
 
 ### Необходимые секреты репозитория
@@ -153,7 +153,7 @@ Workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) запу
 - установлен Docker;
 - пользователь имеет право работать с Docker (член группы `docker`);
 - доступен `curl` (для health-check);
-- порт `8000` открыт для внешних запросов.
+- порт `8001` открыт для внешних запросов.
 
 Публикация образа использует встроенный `GITHUB_TOKEN` (права `packages: write`).
 Пакет в GHCR по умолчанию приватный — деплой логинится в GHCR, поэтому это не
