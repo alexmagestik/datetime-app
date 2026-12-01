@@ -1,7 +1,7 @@
 # datetime-app
 
-Простое Python-приложение (Flask) с единственным эндпоинтом `/datetime`, который
-возвращает текущие дату и время сервера.
+Простое Python-приложение (Flask) с эндпоинтами `/datetime` (текущие дата и время
+сервера) и `/convert` (конвертация даты и времени в произвольную timezone).
 
 ## Запуск через Docker
 
@@ -38,6 +38,63 @@ curl http://localhost:8000/datetime
 `docker-compose.yml` задан `TZ=UTC`; его можно переопределить, например
 `docker run -e TZ=Europe/Moscow -p 8000:8000 datetime-app`.
 
+## Эндпоинт `/convert`
+
+Конвертирует дату и время в указанную IANA timezone.
+
+**Параметры запроса:**
+
+| Параметр | Обязателен | Описание |
+|---|---|---|
+| `timezone` | да | целевая timezone, например `Europe/Moscow` |
+| `datetime` | нет | исходные дата/время в ISO 8601; по умолчанию текущий момент |
+| `from` | нет | timezone исходного значения, если в `datetime` нет смещения; по умолчанию — timezone сервера |
+
+Примеры:
+
+```bash
+# Текущий момент в Москве
+curl "http://localhost:8000/convert?timezone=Europe/Moscow"
+
+# Конкретный момент (UTC) в Нью-Йорке
+curl "http://localhost:8000/convert?timezone=America/New_York&datetime=2026-12-01T12:00:00Z"
+
+# Время без смещения трактуется как московское
+curl "http://localhost:8000/convert?timezone=Europe/Berlin&datetime=2026-12-01T12:00:00&from=Europe/Moscow"
+```
+
+Пример ответа:
+
+```json
+{
+  "source": {
+    "date": "2026-12-01",
+    "datetime": "2026-12-01T12:00:00+00:00",
+    "time": "12:00:00+00:00",
+    "timestamp": 1796126400.0,
+    "timezone": "UTC",
+    "utc_offset": "+00:00"
+  },
+  "target": {
+    "date": "2026-12-01",
+    "datetime": "2026-12-01T07:00:00-05:00",
+    "time": "07:00:00",
+    "timestamp": 1796126400.0,
+    "timezone": "America/New_York",
+    "utc_offset": "-05:00"
+  }
+}
+```
+
+Ошибки возвращаются с кодом `400`
+
+- неизвестная timezone;
+- невалидный `datetime`;
+- отсутствует `timezone`.
+
+Переходы на летнее/зимнее время учитываются автоматически (используется
+`zoneinfo` и база IANA из пакета `tzdata` в образе).
+
 ## Запуск без Docker
 
 ```bash
@@ -50,10 +107,13 @@ python app.py
 
 ```
 .
-├── app.py              # Flask-приложение, эндпоинт GET /datetime
+├── app.py              # Flask-приложение, эндпоинты GET /datetime и GET /convert
 ├── requirements.txt    # зависимости (flask, gunicorn)
 ├── Dockerfile          # образ python:3.12-slim + gunicorn
 ├── docker-compose.yml  # запуск одной командой
+├── .github/
+│   └── workflows/
+│       └── deploy.yml  # CI/CD: сборка, push в GHCR, деплой по SSH
 ├── .dockerignore
 ├── .gitignore
 ├── LICENSE
